@@ -1,7 +1,11 @@
 # SimQSO
 
+[![Build & Release](https://github.com/Murasame-BH8HJY/SimQSO/actions/workflows/build.yml/badge.svg)](https://github.com/Murasame-BH8HJY/SimQSO/actions/workflows/build.yml)
+
 一个面向业余无线电通联的轻量、离线 QSO 日志。界面使用 Rust / GPUI 原生绘制，
 硬直角、低饱和配色，数据全部保存在本机。
+
+预构建的 Windows、macOS 和 Linux 包见 [GitHub Releases](https://github.com/Murasame-BH8HJY/SimQSO/releases)。
 
 > **当前范围**：GPUI 桌面版。开发环境已验证 Linux（Wayland / X11），构建目标为
 > Windows 与 macOS；Android 端尚未实现。原因是上游 GPUI 目前没有 Android 后端，
@@ -24,6 +28,8 @@
 ## 构建
 
 需要当前稳定版 Rust 工具链。GPUI 0.3 是预 1.0 框架，建议保持工具链和依赖更新。
+仓库的 `.github/workflows/build.yml` 会在 Linux、Windows 和 macOS 上构建安装包；
+推送 `v*` 标签时会自动创建 GitHub Release。
 
 ```bash
 cargo run --release

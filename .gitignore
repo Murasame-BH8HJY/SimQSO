@@ -2,3 +2,4 @@
 *.adi
 *.adif
 .DS_Store
+/dist
