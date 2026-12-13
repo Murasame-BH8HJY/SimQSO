@@ -1,0 +1,4 @@
+/target
+*.adi
+*.adif
+.DS_Store
