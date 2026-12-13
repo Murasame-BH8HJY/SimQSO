@@ -17,6 +17,7 @@
 - 新建记录时自动填入当前 UTC 日期和时间
 - ADIF 3.1.4 导入 / 导出（系统原生文件选择器）
 - 深色 / 浅色主题即时切换并持久化
+- 内置思源黑体 CN 可变字体，三端中文显示一致
 - 所有写盘操作原子替换，并保留上一份 `logbook.json.bak`
 - 不联网，无遥测
 
@@ -33,8 +34,8 @@ cargo run --release
 - **Windows**：安装 Visual Studio 2022 Build Tools 的“使用 C++ 的桌面开发”和
   Windows SDK。
 - **macOS**：安装 Xcode 或 Command Line Tools。
-- **Linux**（开发环境）：需要常见的 Wayland/X11 开发库、Vulkan 驱动，以及中文字体。
-  Linux 不是本项目的发布目标，但可用于开发和验证。
+- **Linux**（开发环境）：需要常见的 Wayland/X11 开发库和 Vulkan 驱动。Linux 不是
+  本项目的发布目标，但可用于开发和验证。
 
 生成的可执行文件位于 `target/release/simqso`（Windows 为 `simqso.exe`）。当前没有
 提供安装包；macOS 可执行文件可直接从终端启动，或自行封装为 `.app`。
@@ -95,6 +96,8 @@ src/prefs.rs       主题偏好
 src/ui/app.rs      主界面、表单、弹层与交互
 src/ui/text_input.rs  单行文本输入组件（改编自 GPUI 示例）
 src/ui/theme.rs    两套低饱和调色板和字体选择
+assets/fonts/      内置思源黑体 CN 可变字体
+third_party/       第三方组件与字体许可证
 ```
 
 ## 后续 Android 路径
@@ -112,4 +115,5 @@ src/ui/theme.rs    两套低饱和调色板和字体选择
 ## 许可与来源
 
 项目尚未声明自己的开源许可证。`src/ui/text_input.rs` 改编自 GPUI 的 Apache-2.0
-示例，相关声明和许可证全文见 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。
+示例，界面内置思源黑体（SIL OFL 1.1）。相关声明和许可证全文见
+[`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。

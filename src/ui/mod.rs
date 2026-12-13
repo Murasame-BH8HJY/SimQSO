@@ -2,6 +2,8 @@ mod app;
 mod text_input;
 mod theme;
 
+use std::borrow::Cow;
+
 use gpui::{
     App, AppContext, Bounds, QuitMode, TaskExt, TitlebarOptions, WindowAppearance, WindowBounds,
     WindowOptions, px, size,
@@ -12,10 +14,26 @@ use crate::{prefs::Theme, store::Store};
 
 pub use app::QsoApp;
 
+const UI_FONT_BYTES: &[u8] = include_bytes!("../../assets/fonts/SourceHanSansCN-VF.otf");
+
+fn load_ui_font(cx: &App) -> bool {
+    match cx
+        .text_system()
+        .add_fonts(vec![Cow::Borrowed(UI_FONT_BYTES)])
+    {
+        Ok(()) => true,
+        Err(error) => {
+            eprintln!("无法加载思源黑体，将使用系统回退字体：{error:#}");
+            false
+        }
+    }
+}
+
 pub fn run() {
     application()
         .with_quit_mode(QuitMode::LastWindowClosed)
         .run(|cx: &mut App| {
+            load_ui_font(cx);
             app::register_keybindings(cx);
 
             let window_options = WindowOptions {

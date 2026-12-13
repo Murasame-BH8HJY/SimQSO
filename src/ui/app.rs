@@ -12,7 +12,7 @@ use super::{
     theme::{Palette, active_theme, install_theme, mono_font, palette, ui_font},
 };
 use crate::{
-    APP_VERSION, adif,
+    adif,
     model::{QslStatus, Qso, QsoForm},
     prefs::Theme,
     store::Store,
@@ -581,7 +581,13 @@ impl QsoApp {
     }
 
     fn render_sidebar(&self, p: Palette, cx: &mut Context<Self>) -> impl IntoElement {
-        let total = self.store.qsos().len().to_string();
+        let total = self.store.qsos().len();
+        let shown = self.visible.len();
+        let count = if shown == total {
+            total.to_string()
+        } else {
+            format!("{shown}/{total}")
+        };
         let theme = self.store.theme();
 
         div()
@@ -618,111 +624,64 @@ impl QsoApp {
                     )
                     .child(
                         div()
-                            .flex()
-                            .flex_col()
-                            .gap(px(1.))
-                            .child(
-                                div()
-                                    .font_family(mono_font())
-                                    .font_weight(FontWeight::BOLD)
-                                    .text_size(px(17.))
-                                    .child("SIMQSO"),
-                            )
-                            .child(
-                                div()
-                                    .text_size(px(9.))
-                                    .text_color(p.text_muted)
-                                    .font_weight(FontWeight::MEDIUM)
-                                    .child("AMATEUR RADIO LOGBOOK"),
-                            ),
+                            .font_family(mono_font())
+                            .font_weight(FontWeight::BOLD)
+                            .text_size(px(17.))
+                            .child("SIMQSO"),
                     ),
             )
             .child(
-                div()
-                    .px(px(18.))
-                    .pt(px(20.))
-                    .flex()
-                    .flex_col()
-                    .gap(px(8.))
-                    .child(section_label("工作区 / WORKSPACE", p))
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .gap(px(9.))
-                            .h(px(42.))
-                            .px(px(10.))
-                            .bg(p.panel_alt)
-                            .child(div().w(px(2.)).h(px(20.)).bg(p.accent))
-                            .child(
-                                div()
-                                    .text_size(px(14.5))
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .child("通联日志"),
-                            )
-                            .child(div().flex_1())
-                            .child(
-                                div()
-                                    .font_family(mono_font())
-                                    .text_size(px(11.5))
-                                    .text_color(p.text_muted)
-                                    .child(total),
-                            ),
-                    ),
+                div().px(px(18.)).pt(px(18.)).child(
+                    div()
+                        .flex()
+                        .items_center()
+                        .gap(px(9.))
+                        .h(px(42.))
+                        .px(px(10.))
+                        .bg(p.panel_alt)
+                        .child(div().w(px(2.)).h(px(20.)).bg(p.accent))
+                        .child(
+                            div()
+                                .text_size(px(14.5))
+                                .font_weight(FontWeight::SEMIBOLD)
+                                .child("通联日志"),
+                        )
+                        .child(div().flex_1())
+                        .child(
+                            div()
+                                .font_family(mono_font())
+                                .text_size(px(11.5))
+                                .text_color(p.text_muted)
+                                .child(count),
+                        ),
+                ),
             )
             .child(div().flex_1())
             .child(
                 div()
                     .px(px(18.))
-                    .pb(px(16.))
                     .flex()
                     .flex_col()
                     .gap(px(8.))
-                    .child(section_label("数据 / DATA", p))
                     .child(
-                        sidebar_button("import-adif", "导入 ADIF", "IN", p)
+                        sidebar_button("import-adif", "导入 ADIF", p)
                             .on_click(cx.listener(|this, _, _, cx| this.start_import(cx))),
                     )
                     .child(
-                        sidebar_button("export-adif", "导出 ADIF", "OUT", p)
+                        sidebar_button("export-adif", "导出 ADIF", p)
                             .on_click(cx.listener(|this, _, _, cx| this.start_export(cx))),
                     ),
             )
             .child(
-                div()
-                    .px(px(18.))
-                    .pb(px(16.))
-                    .flex()
-                    .flex_col()
-                    .gap(px(8.))
-                    .child(section_label("外观 / THEME", p))
-                    .child(
-                        div()
-                            .flex()
-                            .h(px(34.))
-                            .border_1()
-                            .border_color(p.border)
-                            .child(theme_segment("深色", Theme::Dark, theme, p, cx))
-                            .child(theme_segment("浅色", Theme::Light, theme, p, cx)),
-                    ),
-            )
-            .child(
-                div()
-                    .px(px(18.))
-                    .py(px(12.))
-                    .border_t_1()
-                    .border_color(p.border)
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .text_size(px(9.))
-                    .text_color(p.text_muted)
-                    .child(div().font_family(mono_font()).child("OFFLINE"))
-                    .child(
-                        div()
-                            .font_family(mono_font())
-                            .child(format!("v{APP_VERSION}")),
-                    ),
+                div().px(px(18.)).pt(px(10.)).pb(px(16.)).child(
+                    div()
+                        .flex()
+                        .h(px(34.))
+                        .border_1()
+                        .border_color(p.border)
+                        .child(theme_segment("深色", Theme::Dark, theme, p, cx))
+                        .child(theme_segment("浅色", Theme::Light, theme, p, cx)),
+                ),
             )
     }
 
@@ -732,8 +691,6 @@ impl QsoApp {
         p: Palette,
         cx: &mut Context<Self>,
     ) -> impl IntoElement {
-        let total = self.store.qsos().len();
-        let shown = self.visible.len();
         let time = self.now_utc.format("%H:%M:%S").to_string();
         let date = self.now_utc.format("%Y-%m-%d").to_string();
 
@@ -747,43 +704,24 @@ impl QsoApp {
                 div()
                     .flex_shrink_0()
                     .flex()
-                    .items_end()
+                    .items_center()
                     .justify_between()
                     .px(px(24.))
-                    .pt(px(20.))
+                    .pt(px(18.))
                     .pb(px(16.))
                     .border_b_1()
                     .border_color(p.border)
                     .child(
                         div()
                             .flex()
-                            .flex_col()
-                            .gap(px(5.))
+                            .items_center()
+                            .gap(px(10.))
+                            .child(div().w(px(4.)).h(px(26.)).bg(p.accent))
                             .child(
                                 div()
-                                    .text_size(px(9.5))
-                                    .text_color(p.text_muted)
-                                    .font_weight(FontWeight::MEDIUM)
-                                    .child("AMATEUR RADIO / LOGBOOK"),
-                            )
-                            .child(
-                                div()
-                                    .flex()
-                                    .items_center()
-                                    .gap(px(10.))
-                                    .child(div().w(px(4.)).h(px(26.)).bg(p.accent))
-                                    .child(
-                                        div()
-                                            .text_size(px(28.))
-                                            .font_weight(FontWeight::SEMIBOLD)
-                                            .child("通联日志"),
-                                    ),
-                            )
-                            .child(
-                                div()
-                                    .text_size(px(10.5))
-                                    .text_color(p.text_muted)
-                                    .child(format!("共 {total} 条记录 · 当前显示 {shown} 条")),
+                                    .text_size(px(28.))
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .child("通联日志"),
                             ),
                     )
                     .child(
@@ -795,23 +733,23 @@ impl QsoApp {
                             .child(
                                 div()
                                     .flex()
-                                    .items_center()
-                                    .gap(px(5.))
-                                    .child(div().size(px(5.)).bg(p.accent))
+                                    .items_end()
+                                    .gap(px(6.))
                                     .child(
                                         div()
-                                            .text_size(px(10.))
+                                            .font_family(mono_font())
+                                            .text_size(px(24.))
+                                            .font_weight(FontWeight::SEMIBOLD)
+                                            .child(time),
+                                    )
+                                    .child(
+                                        div()
+                                            .text_size(px(9.5))
                                             .text_color(p.text_muted)
                                             .font_weight(FontWeight::MEDIUM)
+                                            .pb(px(3.))
                                             .child("UTC"),
                                     ),
-                            )
-                            .child(
-                                div()
-                                    .font_family(mono_font())
-                                    .text_size(px(24.))
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .child(time),
                             )
                             .child(
                                 div()
@@ -920,50 +858,6 @@ impl QsoApp {
                     .pb(px(16.))
                     .child(self.render_table(window, p, cx)),
             )
-            .child(
-                div()
-                    .h(px(32.))
-                    .flex_shrink_0()
-                    .border_t_1()
-                    .border_color(p.border)
-                    .flex()
-                    .items_center()
-                    .justify_between()
-                    .px(px(24.))
-                    .text_size(px(10.))
-                    .text_color(p.text_muted)
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .gap(px(8.))
-                            .min_w_0()
-                            .child(
-                                div()
-                                    .font_family(mono_font())
-                                    .text_color(p.accent)
-                                    .child("LOCAL"),
-                            )
-                            .child(
-                                div()
-                                    .truncate()
-                                    .child(self.store.data_dir().display().to_string()),
-                            ),
-                    )
-                    .child(
-                        div()
-                            .flex()
-                            .items_center()
-                            .gap(px(12.))
-                            .child("ADIF 3.1.4")
-                            .child("UTF-8")
-                            .child(
-                                div()
-                                    .font_family(mono_font())
-                                    .child(format!("SIMQSO / {APP_VERSION}")),
-                            ),
-                    ),
-            )
     }
 
     fn render_table(
@@ -1023,12 +917,12 @@ impl QsoApp {
                     .font_weight(FontWeight::MEDIUM)
                     .text_color(p.text_muted)
                     .child(header_cell(COL_TIME, "UTC", p))
-                    .child(header_cell(COL_CALL, "呼号 / CALL", p))
+                    .child(header_cell(COL_CALL, "呼号", p))
                     .child(header_cell(COL_BAND, "波段", p))
-                    .child(header_cell(COL_FREQ, "频率 / MHz", p))
+                    .child(header_cell(COL_FREQ, "频率 MHz", p))
                     .child(header_cell(COL_MODE, "模式", p))
                     .when(show_details, |this| {
-                        this.child(header_cell(COL_RST, "RST S/R", p))
+                        this.child(header_cell(COL_RST, "RST", p))
                             .child(header_cell(COL_GRID, "网格", p))
                     })
                     .child(header_cell(COL_QSL, "QSL", p))
@@ -1227,7 +1121,6 @@ impl QsoApp {
                             .border_color(p.border)
                             .bg(p.panel)
                             .text_size(px(9.5))
-                            .font_family(mono_font())
                             .font_weight(FontWeight::MEDIUM)
                             .text_color(p.text_muted)
                             .cursor_pointer()
@@ -1241,7 +1134,7 @@ impl QsoApp {
                                 cx.stop_propagation();
                                 this.show_delete_confirmation(delete_qso.clone(), window, cx);
                             }))
-                            .child("DEL"),
+                            .child("删除"),
                     ),
             )
             .into_any_element()
@@ -1292,11 +1185,6 @@ impl QsoApp {
         } else {
             "新增通联记录"
         };
-        let subtitle = if let Some(id) = editor.id {
-            format!("QSO ENTRY / #{id:04}")
-        } else {
-            "QSO ENTRY / NEW".to_owned()
-        };
         let error = editor.error.clone();
 
         let field_row = |left: Div, right: Div| div().flex().gap(px(12.)).child(left).child(right);
@@ -1324,7 +1212,7 @@ impl QsoApp {
                     .child(div().h(px(3.)).w_full().flex_shrink_0().bg(p.accent))
                     .child(
                         div()
-                            .h(px(70.))
+                            .h(px(64.))
                             .flex_shrink_0()
                             .px(px(24.))
                             .border_b_1()
@@ -1334,23 +1222,9 @@ impl QsoApp {
                             .justify_between()
                             .child(
                                 div()
-                                    .flex()
-                                    .flex_col()
-                                    .gap(px(2.))
-                                    .child(
-                                        div()
-                                            .font_family(mono_font())
-                                            .text_size(px(10.))
-                                            .text_color(p.accent)
-                                            .font_weight(FontWeight::MEDIUM)
-                                            .child(subtitle),
-                                    )
-                                    .child(
-                                        div()
-                                            .text_size(px(20.))
-                                            .font_weight(FontWeight::SEMIBOLD)
-                                            .child(title),
-                                    ),
+                                    .text_size(px(20.))
+                                    .font_weight(FontWeight::SEMIBOLD)
+                                    .child(title),
                             )
                             .child(
                                 div()
@@ -1386,40 +1260,35 @@ impl QsoApp {
                             .flex_col()
                             .gap(px(12.))
                             .child(field_row(
-                                input_field("UTC 日期 / DATE", true, editor.date.clone(), p),
-                                input_field("UTC 时间 / TIME", true, editor.time.clone(), p),
+                                input_field("UTC 日期", true, editor.date.clone(), p),
+                                input_field("UTC 时间", true, editor.time.clone(), p),
                             ))
                             .child(field_row(
-                                input_field("呼号 / CALLSIGN", true, editor.callsign.clone(), p),
-                                input_field("波段 / BAND", true, editor.band.clone(), p),
+                                input_field("呼号", true, editor.callsign.clone(), p),
+                                input_field("波段", true, editor.band.clone(), p),
                             ))
                             .child(field_row(
-                                input_field("频率 / FREQ MHz", false, editor.frequency.clone(), p),
-                                input_field("模式 / MODE", true, editor.mode.clone(), p),
+                                input_field("频率 (MHz)", false, editor.frequency.clone(), p),
+                                input_field("模式", true, editor.mode.clone(), p),
                             ))
                             .child(field_row(
-                                input_field("RST 发送 / SENT", false, editor.rst_sent.clone(), p),
-                                input_field(
-                                    "RST 接收 / RECEIVED",
-                                    false,
-                                    editor.rst_received.clone(),
-                                    p,
-                                ),
+                                input_field("RST 发送", false, editor.rst_sent.clone(), p),
+                                input_field("RST 接收", false, editor.rst_received.clone(), p),
                             ))
                             .child(field_row(
-                                input_field("功率 / WATTS", false, editor.power.clone(), p),
-                                input_field("网格 / GRID", false, editor.grid.clone(), p),
+                                input_field("功率 (W)", false, editor.power.clone(), p),
+                                input_field("网格", false, editor.grid.clone(), p),
                             ))
                             .child(field_row(
-                                input_field("QTH / 地点", false, editor.qth.clone(), p),
+                                input_field("QTH 地点", false, editor.qth.clone(), p),
                                 self.qsl_segmented(editor, p, cx),
                             ))
                             .child(field_row(
-                                input_field("设备 / RIG", false, editor.rig.clone(), p),
-                                input_field("天线 / ANTENNA", false, editor.antenna.clone(), p),
+                                input_field("设备", false, editor.rig.clone(), p),
+                                input_field("天线", false, editor.antenna.clone(), p),
                             ))
                             .child(div().w_full().flex_shrink_0().child(input_field(
-                                "备注 / NOTES",
+                                "备注",
                                 false,
                                 editor.notes.clone(),
                                 p,
@@ -1434,23 +1303,17 @@ impl QsoApp {
                             .border_color(p.border)
                             .flex()
                             .items_center()
-                            .justify_between()
+                            .justify_end()
                             .gap(px(16.))
-                            .child(
+                            .children(error.map(|error| {
                                 div()
                                     .flex_1()
                                     .min_w_0()
                                     .text_size(px(11.5))
                                     .line_clamp(2)
-                                    .text_color(if error.is_some() {
-                                        p.danger
-                                    } else {
-                                        p.text_faint
-                                    })
-                                    .child(error.map(|error| error.to_string()).unwrap_or_else(
-                                        || "TAB 切换字段 · ESC 关闭 · 时间均为 UTC".to_owned(),
-                                    )),
-                            )
+                                    .text_color(p.danger)
+                                    .child(error.to_string())
+                            }))
                             .child(
                                 div()
                                     .flex()
@@ -1525,7 +1388,7 @@ impl QsoApp {
             .flex_1()
             .min_w_0()
             .gap(px(5.))
-            .child(field_label("QSL 状态 / STATUS", false, p))
+            .child(field_label("QSL 状态", false, p))
             .child(row)
     }
 
@@ -1556,26 +1419,12 @@ impl QsoApp {
                     .child(div().h(px(3.)).w_full().bg(p.danger))
                     .child(
                         div()
-                            .px(px(22.))
-                            .pt(px(20.))
+                            .px(px(24.))
+                            .pt(px(22.))
                             .pb(px(8.))
-                            .flex()
-                            .flex_col()
-                            .gap(px(6.))
-                            .child(
-                                div()
-                                    .font_family(mono_font())
-                                    .text_size(px(10.))
-                                    .text_color(p.danger)
-                                    .font_weight(FontWeight::MEDIUM)
-                                    .child("DELETE QSO"),
-                            )
-                            .child(
-                                div()
-                                    .text_size(px(20.))
-                                    .font_weight(FontWeight::SEMIBOLD)
-                                    .child("删除这条通联记录？"),
-                            ),
+                            .text_size(px(20.))
+                            .font_weight(FontWeight::SEMIBOLD)
+                            .child("删除这条通联记录？"),
                     )
                     .child(
                         div()
@@ -1637,14 +1486,6 @@ impl Render for QsoApp {
     }
 }
 
-fn section_label(label: &'static str, p: Palette) -> impl IntoElement {
-    div()
-        .text_size(px(9.5))
-        .font_weight(FontWeight::MEDIUM)
-        .text_color(p.text_muted)
-        .child(label)
-}
-
 fn header_cell(width: f32, label: &'static str, p: Palette) -> impl IntoElement {
     div()
         .w(px(width))
@@ -1658,19 +1499,13 @@ fn header_cell(width: f32, label: &'static str, p: Palette) -> impl IntoElement 
         .child(label)
 }
 
-fn sidebar_button(
-    id: &'static str,
-    label: &'static str,
-    meta: &'static str,
-    p: Palette,
-) -> Stateful<Div> {
+fn sidebar_button(id: &'static str, label: &'static str, p: Palette) -> Stateful<Div> {
     div()
         .id(id)
         .h(px(36.))
         .px(px(12.))
         .flex()
         .items_center()
-        .justify_between()
         .border_1()
         .border_color(p.border)
         .bg(p.panel)
@@ -1686,13 +1521,6 @@ fn sidebar_button(
         })
         .active(|style| style.opacity(0.8))
         .child(label)
-        .child(
-            div()
-                .font_family(mono_font())
-                .text_size(px(9.5))
-                .text_color(p.text_muted)
-                .child(meta),
-        )
 }
 
 fn theme_segment(

@@ -94,18 +94,7 @@ pub fn palette(theme: Theme) -> Palette {
 }
 
 pub fn ui_font() -> &'static str {
-    #[cfg(target_os = "macos")]
-    {
-        "PingFang SC"
-    }
-    #[cfg(target_os = "windows")]
-    {
-        "Microsoft YaHei UI"
-    }
-    #[cfg(not(any(target_os = "macos", target_os = "windows")))]
-    {
-        "Noto Sans SC"
-    }
+    "Source Han Sans CN VF"
 }
 
 pub fn mono_font() -> &'static str {
