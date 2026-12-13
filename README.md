@@ -29,7 +29,8 @@
 
 需要当前稳定版 Rust 工具链。GPUI 0.3 是预 1.0 框架，建议保持工具链和依赖更新。
 仓库的 `.github/workflows/build.yml` 会在 Linux、Windows 和 macOS 上构建安装包；
-推送 `v*` 标签时会自动创建 GitHub Release。
+推送 `v*` 标签时会自动创建 GitHub Release。仅修改文档、LICENSE 或发布说明时不会触发
+构建。
 
 ```bash
 cargo run --release
@@ -120,6 +121,6 @@ third_party/       第三方组件与字体许可证
 
 ## 许可与来源
 
-项目尚未声明自己的开源许可证。`src/ui/text_input.rs` 改编自 GPUI 的 Apache-2.0
-示例，界面内置思源黑体（SIL OFL 1.1）。相关声明和许可证全文见
+本项目使用 [MIT License](LICENSE)。`src/ui/text_input.rs` 改编自 GPUI 的
+Apache-2.0 示例，界面内置思源黑体（SIL OFL 1.1）。第三方声明和许可证全文见
 [`THIRD_PARTY_NOTICES.md`](THIRD_PARTY_NOTICES.md)。

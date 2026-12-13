@@ -4,7 +4,19 @@ on:
   push:
     branches: [main]
     tags: ["v*"]
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE*"
+      - "third_party/*.txt"
+      - ".github/release-notes/**"
   pull_request:
+    paths-ignore:
+      - "**.md"
+      - "docs/**"
+      - "LICENSE*"
+      - "third_party/*.txt"
+      - ".github/release-notes/**"
   workflow_dispatch:
 
 permissions:
@@ -96,7 +108,7 @@ jobs:
           set -euo pipefail
           mkdir -p "dist/${ARTIFACT}/licenses"
           cp "target/${TARGET}/release/simqso" "dist/${ARTIFACT}/"
-          cp README.md THIRD_PARTY_NOTICES.md "dist/${ARTIFACT}/"
+          cp README.md THIRD_PARTY_NOTICES.md LICENSE "dist/${ARTIFACT}/"
           cp third_party/* "dist/${ARTIFACT}/licenses/"
           tar -czf "${ARTIFACT}.tar.gz" -C dist "${ARTIFACT}"
 
@@ -111,7 +123,7 @@ jobs:
           $ErrorActionPreference = "Stop"
           New-Item -ItemType Directory -Force -Path "dist/${{ matrix.artifact }}/licenses" | Out-Null
           Copy-Item "target/${{ matrix.target }}/release/simqso.exe" "dist/${{ matrix.artifact }}/"
-          Copy-Item README.md, THIRD_PARTY_NOTICES.md "dist/${{ matrix.artifact }}/"
+          Copy-Item README.md, THIRD_PARTY_NOTICES.md, LICENSE "dist/${{ matrix.artifact }}/"
           Copy-Item "third_party/*" "dist/${{ matrix.artifact }}/licenses/"
           Compress-Archive -Path "dist/${{ matrix.artifact }}" -DestinationPath "${{ matrix.artifact }}.zip" -Force
 
@@ -138,13 +150,13 @@ jobs:
           APP="dist/${ARTIFACT}/SimQSO.app"
           mkdir -p "$APP/Contents/MacOS" "$APP/Contents/Resources/licenses"
           cp target/universal/simqso "$APP/Contents/MacOS/simqso"
-          cp README.md THIRD_PARTY_NOTICES.md "$APP/Contents/Resources/"
+          cp README.md THIRD_PARTY_NOTICES.md LICENSE "$APP/Contents/Resources/"
           cp third_party/* "$APP/Contents/Resources/licenses/"
           VERSION=$(sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml | head -n1)
           sed "s/__VERSION__/${VERSION}/g" .github/macos/Info.plist.template > "$APP/Contents/Info.plist"
           codesign --force --deep --sign - "$APP"
           mkdir -p "dist/${ARTIFACT}/licenses"
-          cp README.md THIRD_PARTY_NOTICES.md "dist/${ARTIFACT}/"
+          cp README.md THIRD_PARTY_NOTICES.md LICENSE "dist/${ARTIFACT}/"
           cp third_party/* "dist/${ARTIFACT}/licenses/"
           ditto -c -k --sequesterRsrc --keepParent "dist/${ARTIFACT}" "${ARTIFACT}.zip"
 
